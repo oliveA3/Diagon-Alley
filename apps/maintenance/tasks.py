@@ -61,9 +61,7 @@ def delete_frozen_accounts():
     today = timezone.now().date()
     for acc in BankAccount.objects.filter(is_frozen=True).exclude(pk=1):
         if acc.frozen_date and acc.frozen_date <= today - timedelta(days=180):
-            user = acc.user
             acc.delete()
-            user.delete()
 
 
 # Downgrade premium accounts to standard (check every day)

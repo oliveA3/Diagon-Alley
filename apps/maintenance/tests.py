@@ -1,7 +1,37 @@
-from django.test import TestCase
+from datetime import timedelta
 
+from django.test import TestCase
+from django.utils import timezone
+
+from apps.bank.models import BankAccount
 from apps.stores.models import Product, Store, WarehouseItem
-from apps.maintenance.tasks import reset_stock
+from apps.maintenance.tasks import delete_frozen_accounts, reset_stock
+from apps.users.models import CustomUser
+
+
+class DeleteFrozenAccountsTests(TestCase):
+    def test_expired_frozen_account_deletes_its_user_once(self):
+        CustomUser.objects.create_user(
+            username="protected-user",
+            password="test-password",
+            full_name="Protected User",
+        )
+        user = CustomUser.objects.create_user(
+            username="frozen-student",
+            password="test-password",
+            full_name="Frozen Student",
+        )
+        user_id = user.pk
+        BankAccount.objects.create(
+            user=user,
+            is_frozen=True,
+            frozen_date=timezone.now().date() - timedelta(days=181),
+        )
+
+        delete_frozen_accounts()
+
+        self.assertFalse(CustomUser.objects.filter(pk=user_id).exists())
+        self.assertFalse(BankAccount.objects.filter(pk=user_id).exists())
 
 
 class ResetStockTests(TestCase):

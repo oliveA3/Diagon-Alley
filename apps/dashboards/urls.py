@@ -10,6 +10,7 @@ urlpatterns = [
 
     # Shopkeeper
     path('shopkeeper/', shop_views.shop_dashboard_view, name='shopkeeper_dashboard'),
+    path('shopkeeper/update_expires/', shop_views.update_expires_view, name='shopkeeper_update_expires'),
     path("update_store/<int:pk>/", shop_views.update_store_view, name="update_store"),
     path("create_product/<int:store_id>/", shop_views.create_product_view, name="create_product"),
     path("update_product/<int:pk>/", shop_views.update_product_view, name="update_product"),

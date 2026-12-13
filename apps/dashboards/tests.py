@@ -1,8 +1,31 @@
+from unittest.mock import patch
+
 from django.test import TestCase
+from django.urls import reverse
 
 from apps.dashboards.forms import ProductCreationForm, ProductUpdateForm
 from apps.maintenance.tasks import reset_stock
 from apps.stores.models import Product, Store, WarehouseItem
+from apps.users.models import CustomUser
+
+
+class ShopkeeperMaintenanceTests(TestCase):
+    def setUp(self):
+        self.shopkeeper = CustomUser.objects.create_user(
+            username="shopkeeper",
+            password="test-password",
+            full_name="Shopkeeper",
+            role="shopkeeper",
+        )
+
+    @patch("apps.dashboards.shop_views.maintenance.run_maintenance")
+    def test_shopkeeper_can_run_maintenance(self, run_maintenance):
+        self.client.force_login(self.shopkeeper)
+
+        response = self.client.post(reverse("shopkeeper_update_expires"))
+
+        self.assertRedirects(response, reverse("shopkeeper_dashboard"))
+        run_maintenance.assert_called_once_with()
 
 
 class ProductCreationStockTests(TestCase):

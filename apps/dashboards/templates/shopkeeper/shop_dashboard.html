@@ -19,6 +19,11 @@
 
         <a href="{% url 'usage_list' %}" class="btn btn-primary mb-3">Recibos de uso</a>
 
+        <form method="POST" action="{% url 'shopkeeper_update_expires' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary mb-3">Actualizar expiraciones</button>
+        </form>
+
         <!-- Logout -->
         <div>
             <form method="POST" action="{% url 'logout' %}">

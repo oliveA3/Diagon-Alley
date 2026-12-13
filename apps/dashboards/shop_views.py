@@ -12,6 +12,7 @@ from django.contrib.auth.decorators import login_required
 from .forms import StoreUpdateForm, ProductCreationForm, ProductUpdateForm
 from .shop_services import grant_product
 from django.db import transaction as db_transaction
+from apps.maintenance import maintenance
 
 # SHOPKEEPER DASHBOARD
 
@@ -28,6 +29,15 @@ def shop_dashboard_view(request):
     context = {"stores": stores, "users": users}
 
     return render(request, "shopkeeper/shop_dashboard.html", context)
+
+
+@user_passes_test(is_shopkeeper)
+def update_expires_view(request):
+    if request.method == "POST":
+        maintenance.run_maintenance()
+        messages.success(request, "Expiraciones y mantenimiento actualizados.")
+
+    return redirect("shopkeeper_dashboard")
 
 
 # Dashboard options

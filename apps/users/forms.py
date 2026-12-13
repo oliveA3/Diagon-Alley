@@ -112,7 +112,7 @@ class StudentLoginForm(forms.Form):
         cleaned_data = super().clean()
 
         password = self.cleaned_data.get('password')
-        if not password.isdigit():
+        if password and not password.isdigit():
             self.add_error('password', "La llave debe contener solo números.")
 
         return cleaned_data

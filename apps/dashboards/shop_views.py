@@ -55,20 +55,17 @@ def update_store_view(request, pk):
 def create_product_view(request, store_id):
     store = get_object_or_404(Store, pk=store_id)
     if request.method == "POST":
-        form = ProductCreationForm(request.POST)
+        form = ProductCreationForm(request.POST, store=store)
 
         if form.is_valid():
             with db_transaction.atomic():
-                product = form.save(commit=False)
-                product.store = store
-                product.save()
-                form.save(commit=True)
+                form.save()
 
                 messages.success(request, "Producto creado correctamente.")
                 return redirect("shopkeeper_dashboard")
 
     else:
-        form = ProductCreationForm()
+        form = ProductCreationForm(store=store)
 
     return render(request, "shopkeeper/forms/product_form.html", {"form": form, "store": store})
 

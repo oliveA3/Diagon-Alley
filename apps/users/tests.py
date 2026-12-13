@@ -11,6 +11,39 @@ from apps.users.models import CustomUser
 from apps.users.services import use_inventory_item
 
 
+class LoginErrorTests(TestCase):
+    def setUp(self):
+        self.user = CustomUser.objects.create_user(
+            username="student",
+            password="1234",
+            full_name="Student",
+        )
+
+    def test_invalid_credentials_show_error_and_keep_username(self):
+        response = self.client.post(
+            reverse("login"),
+            {"username": self.user.username, "password": "0000"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Usuario o contraseña incorrectos.")
+        self.assertContains(
+            response, f'value="{self.user.username}"')
+        self.assertEqual(
+            response.context["form"].non_field_errors(),
+            ["Usuario o contraseña incorrectos."],
+        )
+
+    def test_invalid_password_format_shows_field_error(self):
+        response = self.client.post(
+            reverse("login"),
+            {"username": self.user.username, "password": "abcd"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "La llave debe contener solo números.")
+
+
 class UseInventoryItemTests(TestCase):
     def setUp(self):
         self.user = CustomUser.objects.create_user(

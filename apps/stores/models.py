@@ -31,10 +31,14 @@ class Store(models.Model):
 
 
 class Product(models.Model):
+    FIXED_STOCK_STORE_NAMES = ("Sortilegios Weasley", "Honeydukes")
+    DEFAULT_BASE_STOCK = 15
+
     # Fields for all products
     name = models.CharField(max_length=130)
     description = models.TextField()
     price = models.PositiveIntegerField()
+    base_stock = models.PositiveIntegerField(blank=True, null=True)
 
     store = models.ForeignKey(
         Store, on_delete=models.CASCADE, related_name='products'
@@ -57,6 +61,12 @@ class Product(models.Model):
 
     # Just wands and brooms are stackable
     stackable = models.BooleanField(default=False)
+
+    @classmethod
+    def default_base_stock_for_store(cls, store):
+        if store.name in cls.FIXED_STOCK_STORE_NAMES:
+            return cls.DEFAULT_BASE_STOCK
+        return None
 
     def clean(self):
         errors = {}
@@ -105,6 +115,7 @@ class WarehouseItem(models.Model):
     )
     stock = models.PositiveIntegerField(blank=True, null=True)
     available = models.BooleanField(default=True)
+    shopkeeper_enabled = models.BooleanField(default=True)
 
     @property
     def current_price(self):

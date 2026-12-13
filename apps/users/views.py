@@ -58,9 +58,7 @@ def login_view(request):
                     return redirect('home')
                 return redirect(f"{user.role}_dashboard")
             else:
-                messages.error(request, "Usuario o contraseña incorrectos.")
-        else:
-            messages.error(request, "Revisa los campos del formulario.")
+                form.add_error(None, "Usuario o contraseña incorrectos.")
     else:
         form = StudentLoginForm()
 

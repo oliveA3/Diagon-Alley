@@ -19,18 +19,16 @@ def clear_inventory():
             )
 
 
-# Reset stock to 10 on WarehouseItems (reset every day)
+# Restore fixed stock levels on WarehouseItems (reset every day)
 def reset_stock():
-    for item in WarehouseItem.objects.all():
-        if item.stock is not None:
-            if item.product_id == 15: # Libro Mordedor
-                item.stock = 10
-            
-            elif item.product_id == 16: # Pluma Invisible
-                item.stock = 15
-            
-            item.available = True
-            item.save()
+    for item in WarehouseItem.objects.select_related("product").all():
+        base_stock = item.product.base_stock
+        if base_stock is None:
+            continue
+
+        item.stock = base_stock
+        item.available = item.shopkeeper_enabled and base_stock > 0
+        item.save(update_fields=["stock", "available"])
 
 
 # Freeze account after 30 days of the last purchase (check every day)
